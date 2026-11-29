@@ -7,6 +7,14 @@
     <link rel="stylesheet" href="style.css">
 </head>
 
+<script>
+    function jdiNaCukrovi() {
+        if (location.hash === '#cukrovi') location.replace('cukrovi.html');
+    }
+    jdiNaCukrovi();
+    addEventListener('hashchange', jdiNaCukrovi);
+</script>
+
 <body>
     <nav class="main-nav" id="main-nav">
         <a href="#hero">Domů</a>
