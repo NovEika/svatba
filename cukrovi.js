@@ -52,8 +52,8 @@ const UNIT_ALIASES = {
 
 const UNITS = new Map();
 for (const [unit, words] of Object.entries(UNIT_ALIASES)) words.split(' ').forEach(w => UNITS.set(w, unit));
-['pl.', 'čl', 'čl.'].forEach((w, i) => UNITS.set(w, i ===  ? 'lzice' : 'lzicka'));
-UNITS.delete('cl.'); UNITS.set('cl', 'cl'); //cl=centilitr, čl = čajová lžička
+['pl.', 'čl', 'čl.'].forEach((w, i) => UNITS.set(w, i === 0 ? 'lzice' : 'lzicka'));
+UNITS.delete('cl.'); UNITS.set('cl', 'cl'); // "cl" = centilitr, "čl" = čajová lžička
 
 const MASS = { g: 1, dkg: 10, kg: 1000, oz: 28.35, lb: 453.6 };
 const VOLUME = { ml: 1, cl: 10, dl: 100, l: 1000, floz: 29.57 };
