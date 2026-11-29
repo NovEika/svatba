@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kalkulačka cukroví</title>
+    <link rel="stylesheet" href="cukrovi.css">
+</head>
+
+<body>
+    <header>
+        <a href="index.html">← zpět na web</a>
+        <h1> 🍭 Vánoční cukroví 🎄 </h1>
+    </header>
+    ¨<div id="login">
+        <p id="loginStatus" role="status">Načítám🍬🍬🍬</p>
+        <button type="button" id="signIn" hidden>Přihlásit se přes Google</button>
+    </div>
+
+    <main id="app" hidden>
+        <section>
+            <h2 id="formTitle">Nový recept</h2>
+
+            <details>
+                <summary>Nahát z webu</summary>
+                <div class="row">
+                    <input id="url" type="url" placeholder="https://...adresa receptu">
+                    <button type="button" id="importUrl">Načíst</button>
+                </div>
+                <p id="importStatus" class="hint" role="status"></p>
+            </details>
+
+            <form id="recipeForm">
+                <label>Název <input id="rName" required></label>
+                <label>Kdy chceme péct (nepovinné) <input id="rDate" type="date"></label>
+                <label>Suroviny – každá na nový řádek
+                    <textarea id="rIngredients" rows="8" required
+                        placeholder="300 g hladké mouky&#10;200 g másla&#10;1 hrnek moučkového cukru&#10;2 žloutky"></textarea>
+                </label>
+                <ul id="preview" class="hint"></ul>
+                <label>Postup <textarea id="rSteps" rows="6"></textarea></label>
+                <div class="row">
+                    <button type="submit">Uložit recept</button>
+                    <button type="button" id="cancelEdit" class="secondary">Vyčistit</button>
+                </div>
+            </form>
+        </section>
+
+        <section>
+            <h2>Recepty</h2>
+            <p class="hint">Zaškrtni recepty nebo celé datum pečení.</p>
+            <div id="dates"></div>
+            <div id="recipes"></div>
+        </section>
+
+        <section>
+            <h2>Co mám doma</h2>
+            <form id="pantryForm" class="row">
+                <input id="pantryInput" placeholder="např. 1 kg hladké mouky" required>
+                <button type="submit">Přidat</button>
+            </form>
+            <ul id="pantry" class="list"></ul>
+        </section>
+
+        <section>
+            <h2>🛒 Nákupní seznam</h2>
+            <div id="shopping"></div>
+            <button type="button" id="copyList" class="secondary">Zkopírovat seznam</button>
+        </section>
+
+        <section>
+            <h2>Záloha</h2>
+            <p class="hint">Recepty a zásoby jsou ve sdílené databázi. <span id="user"></span></p>
+            <div class="row">
+                <button type="button" id="exportData" class="secondary">Stáhnout zálohu</button>
+                <label class="file">Nahrát zálohu <input id="importData" type="file"
+                        accept=".json,application/json"></label>
+                <button type="button" id="signOut" class="secondary">Odhlásit</button>
+            </div>
+        </section>
+    </main>
+
+    <script src="cukrovi.js"></script>
+    <script type="module" src="cukrovi-firebase.js"></script>
+</body>
+
+</html>
