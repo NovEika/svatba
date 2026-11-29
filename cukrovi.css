@@ -1,0 +1,229 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&display=swap');
+
+:root {
+    --smrk: #2f5d4a;
+    --smrk-svetly: #e6efe9;
+    --brusinka: #9e3b45;
+    --zlato: #c9a45c;
+    --smetana: #fffdf8;
+    --text: #34302b;
+    --seda: #6f6a62;
+    --nadpis: 'Cormorant Garamond', Georgia, serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: system-ui, sans-serif;
+    line-height: 1.55;
+    color: var(--text);
+    /* jemné sněžení */
+    background-color: #eef2ee;
+    background-image:
+        radial-gradient(#fff 2px, transparent 2.5px),
+        radial-gradient(#fff 1.5px, transparent 2px);
+    background-size: 90px 90px, 60px 60px;
+    background-position: 0 0, 35px 25px;
+}
+
+header,
+main,
+#login {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 16px;
+}
+
+header {
+    text-align: center;
+}
+
+header a {
+    display: block;
+    text-align: left;
+    font-size: .9rem;
+}
+
+a {
+    color: var(--smrk);
+}
+
+h1,
+h2 {
+    font-family: var(--nadpis);
+    color: var(--smrk);
+    line-height: 1.2;
+}
+
+h1 {
+    margin: 12px 0 0;
+    font-size: 2.4rem;
+}
+
+header::after {
+    content: '❄  ✦  ❄';
+    display: block;
+    color: var(--zlato);
+    letter-spacing: .3em;
+    margin-top: 4px;
+}
+
+h2 {
+    margin: 0 0 12px;
+    padding-bottom: 6px;
+    font-size: 1.7rem;
+    border-bottom: 1px solid #c9a45c66;
+}
+
+section {
+    background: var(--smetana);
+    border: 1px solid #c9a45c55;
+    border-top: 4px solid var(--smrk);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 16px #2f5d4a14;
+}
+
+label {
+    display: block;
+    margin-bottom: 10px;
+}
+
+summary {
+    cursor: pointer;
+    color: var(--smrk);
+    margin-bottom: 10px;
+}
+
+input,
+textarea {
+    font: inherit;
+    color: inherit;
+    width: 100%;
+    padding: 9px 10px;
+    background: #fff;
+    border: 1px solid #d5d0c3;
+    border-radius: 8px;
+}
+
+input[type=checkbox] {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin-right: 8px;
+    vertical-align: -3px;
+    accent-color: var(--brusinka);
+}
+
+:focus-visible {
+    outline: 2px solid var(--zlato);
+    outline-offset: 2px;
+}
+
+button {
+    font: inherit;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 8px 18px;
+    background: var(--brusinka);
+    color: #fff;
+    cursor: pointer;
+}
+
+button:hover {
+    filter: brightness(1.08);
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+button.secondary {
+    background: var(--smrk-svetly);
+    color: var(--smrk);
+    border-color: #2f5d4a33;
+}
+
+.row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.row input:not([type=checkbox]):not([type=file]) {
+    flex: 1;
+    min-width: 160px;
+    width: auto;
+}
+
+.hint {
+    color: var(--seda);
+    font-size: .9rem;
+}
+
+.list {
+    padding: 0;
+    list-style: none;
+}
+
+.list li {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 0;
+    border-bottom: 1px dashed #c9a45c66;
+}
+
+.list label {
+    margin: 0;
+}
+
+.recipe {
+    background: #fff;
+    border: 1px solid #e6e0d0;
+    border-left: 4px solid var(--zlato);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+}
+
+.recipe pre {
+    white-space: pre-wrap;
+    font: inherit;
+}
+
+.date {
+    display: inline-block;
+    margin: 0 8px 10px 0;
+    padding: 4px 12px;
+    background: var(--smrk-svetly);
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.bought {
+    text-decoration: line-through;
+    opacity: .5;
+}
+
+#login {
+    text-align: center;
+    padding-top: 32px;
+}
+
+#signIn {
+    max-width: 100%;
+    padding: 12px 22px;
+}
+
+[hidden] {
+    display: none !important;
+}
