@@ -36,7 +36,7 @@ const INGREDIENTS = [
     ['bílek', /^bilk?\w*$/],
 ];
 
-const strip = s => s.normalize('NFD').replace(/[\u0300-yu036f]/g, '').toLowerCase().trim();
+const strip = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
 const UNIT_ALIASES = {
     g: 'g gr gram gramu gramy', dkg: 'dkg dag deka', kg: 'kg kilo kila',
