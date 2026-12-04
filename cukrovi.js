@@ -1,42 +1,74 @@
 'use strict';
 
-
-/*[název, vzor (bez diakritiky), gramů na hrnek 250ml, gramů na sáček]*/
+/* ---------- Suroviny ----------
+   name  – jak se surovina jmenuje v nákupním seznamu
+   re    – vzor, hledá se v názvu bez diakritiky a malými písmeny; platí první shoda,
+           proto jdou konkrétní suroviny před obecnými
+   cup   – gramů v hrnku (250 ml); bez toho se počítá 1 g = 1 ml
+   kind  – 'g' gramy | 'sacek' sáčky (sachet = gramů v sáčku) | 'ks' kusy (piece = gramů na kus)
+   skip  – nenakupuje se (voda)
+   Hodnoty jsou orientační, klidně je uprav. */
+const ING = (name, re, o = {}) => ({ name, re, cup: 250, kind: 'g', ...o });
+const SACEK = (sachet, o = {}) => ({ kind: 'sacek', sachet, ...o });
 
 const INGREDIENTS = [
-    ['vanilkový cukr', /^(vanilkov\w* cukr\w*|cukr\w* vanilkov\w*)$/, 200, 8],
-    ['moučkový cukr', /^((mouckov|praskov)\w* cukr\w*|cukr\w* (mouck\w*|praskov\w*))$/, 125],
-    ['třtinový cukr', /^(trtinov\w* cukr\w*|cukr\w* trtinov\w*)$/, 200],
-    ['cukr krupice', /^(cukr|cukru|(krupicov|krystalov)\w* cukr\w*|cukr\w* (krupice|krystal\w*))$/, 200],
-    ['hladká mouka', /^(hladk\w* mouk\w*|mouk\w* hladk\w*)$/, 150],
-    ['polohrubá mouka', /^(polohrub\w* mouk\w*|mouk\w* polohrub\w*)$/, 160],
-    ['hrubá mouka', /^(hrub\w* mouk\w*|mouk\w* hrub\w*)$/, 165],
-    ['máslo', /^(masl[oa]|masla nebo hery)$/, 230],
-    ['Hera', /^her[ayu]$/, 230],
-    ['sádlo', /^sadl[oa]$/, 220],
-    ['vlašské ořechy', /^((mlet\w* )?(vlassk\w* )?(orech\w*|orisk\w*)( vlassk\w*)?)$/, 100],
-    ['lískové ořechy', /^(liskov\w* (orech\w*|orisk\w*))$/, 110],
-    ['mandle', /^mandl\w*$/, 110],
-    ['kokos', /^(kokos\w?|strouhan\w* kokos\w*)$/, 80],
-    ['kakao', /^kaka[oa]$/, 100],
-    ['škrob', /^((kukuricn|bramborov)\w* )?skrob\w*$/, 125],
-    ['mléko', /^mlek[oa]$/, 250],
-    ['voda', /^vod[ayu]$/, 250],
-    ['olej', /^olej\w*$/, 230],
-    ['smetana', /^smetan\w*( ke slehani)?$/, 250],
-    ['rum', /^rum\w?$/, 235],
-    ['med', /^med[u]?$/, 340],
-    ['marmeláda', /^((rybizov|merunkov)\w* )?(marmelad|zavarenin|dzem)\w*$/, 320],
-    ['prášek do pečiva', /^(kypric\w* )?pras(ek|ku|ky) do peciva$/, 200, 12],
-    ['jedlá soda', /^(jedl\w* )?sod[ayu]$/, 250],
-    ['skořice', /^(mlet\w* )?skoric\w*$/, 120],
-    ['sůl', /^(sul|soli)$/, 300],
-    ['vejce', /^(vejce|vejci|vajec|vajicek|vajicka|vajicko)$/],
-    ['žloutek', /^zloutk?\w*$/],
-    ['bílek', /^bilk?\w*$/],
+    ING('vanilkový cukr', /vanil\w* cukr|cukr\w* vanil/, SACEK(8, { cup: 200 })),
+    ING('citrónový cukr', /citron\w* cukr|cukr\w* citron/, SACEK(8, { cup: 200 })),
+    ING('vanilkový puding', /vanil\w* pudin|pudin\w* vanil/, SACEK(40)),
+    ING('čokoládový puding', /cokolad\w* pudin|pudin\w* cokolad/, SACEK(40)),
+    ING('smetanový puding', /smetanov\w* pudin|pudin\w* smetanov/, SACEK(40)),
+    ING('puding', /pudin/, SACEK(40)),
+    ING('prášek do pečiva', /pras\w* do peciv|kypric\w* pras/, SACEK(12, { cup: 200 })),
+    ING('sušené droždí', /susen\w* drozdi/, SACEK(7)),
+    ING('čerstvé droždí', /drozdi/, { piece: 42 }),
+    ING('vanilkový extrakt', /vanil\w* (extrakt|past)|extrakt\w* z vanil|pasta z vanil/),
+    ING('vanilkový lusk', /vanil\w* lusk|lusk\w* vanil/, { kind: 'ks', piece: 3 }),
+    ING('moučkový cukr', /(mouck|praskov)\w* cukr|cukr\w* (mouck|praskov)/, { cup: 125 }),
+    ING('třtinový cukr', /trtin\w* cukr|cukr\w* trtin/, { cup: 200 }),
+    ING('cukrová poleva', /cukrov\w* polev|polev\w* cukrov/),
+    ING('poleva', /polev/),
+    ING('cukr krupice', /(^|\s)cukr(u|y|em)?(\s|$)|krupicov\w* cukr|krystal\w* cukr|cukr\w* krupic/, { cup: 200 }),
+    ING('mandlová mouka', /mandlov\w* mouk|mouk\w* mandl/, { cup: 100 }),
+    ING('celozrnná mouka', /celozrn\w* mouk|mouk\w* celozrn/, { cup: 150 }),
+    ING('polohrubá mouka', /polohrub\w* mouk|mouk\w* polohrub/, { cup: 160 }),
+    ING('hrubá mouka', /(^|\s)hrub\w* mouk|mouk\w* hrub/, { cup: 165 }),
+    ING('hladká mouka', /hladk\w* mouk|mouk\w* hladk/, { cup: 150 }),
+    ING('mouka', /(^|\s)mouk/, { cup: 150 }),
+    ING('vegan margarín', /margarin|(rostlin|vegan)\w* maslo/, { cup: 230 }),
+    ING('máslo', /^(?!arasid|kakaov|shea|kokosov)(\w+ )?masl[oau]( |$)/, { cup: 230 }),
+    ING('Hera', /(^|\s)her[ayu](\s|$)/, { cup: 230 }),
+    ING('sádlo', /sadl[oa]/, { cup: 220 }),
+    ING('olej', /(^|\s)olej/, { cup: 220 }),
+    ING('smetana ke šlehání 40 %', /smetan.*40 ?%|40 ?%.*(smetan|slehac)/, { cup: 240 }),
+    ING('kysaná smetana', /kysan\w* smetan|smetan\w* kysan/),
+    ING('smetana na vaření', /smetan\w* na vareni|vareni\w* smetan/),
+    ING('smetana ke šlehání 33 %', /smetan|slehack/, { cup: 240 }),
+    ING('kokosové mléko', /kokosov\w* mlek/),
+    ING('mléko', /^(\w+ )?mlek[oau]( |$)/),
+    ING('voda', /^(\w+ )?vod[ayu]$/, { skip: true }),
+    ING('rum', /^(\w+ )?rum\w?$/, { cup: 235 }),
+    ING('med', /^(\w+ )?medu?$/, { cup: 340 }),
+    ING('marmeláda', /marmelad|zavarenin|dzem/, { cup: 320 }),
+    ING('vlašské ořechy', /vlassk\w* (orech|orisk)|(orech|orisk)\w* vlassk/, { cup: 100 }),
+    ING('lískové ořechy', /liskov\w* (orech|orisk)|(orech|orisk)\w* liskov/, { cup: 110 }),
+    ING('ořechy', /orech|orisk/, { cup: 100 }),
+    ING('mandle', /(^|\s)mandl(e|i|emi|ich)(\s|$)/, { cup: 110 }),
+    ING('kokos', /(^|\s)kokos/, { cup: 80 }),
+    ING('kakao', /(^|\s)kaka[oa](\s|$)/, { cup: 100 }),
+    ING('hořká čokoláda', /hork\w* cokolad|cokolad\w* hork/, { piece: 100 }),
+    ING('čokoláda', /cokolad/, { piece: 100 }),
+    ING('škrob', /skrob/, { cup: 125 }),
+    ING('jedlá soda', /(^|\s)sod[ayu](\s|$)/),
+    ING('skořice', /skoric/, { cup: 120 }),
+    ING('sůl', /^(\w+ )?(sul|soli)$/, { cup: 300 }),
+    ING('vejce', /^(\w+ )?(vejce|vejci|vajec|vajicek|vajicka|vajicko)( \w)?$/, { kind: 'ks', piece: 55 }),
+    ING('žloutek', /^zlout(e)?k\w*$/, { kind: 'ks', piece: 20 }),
+    ING('bílek', /^bil(e)?k\w*$/, { kind: 'ks', piece: 30 }),
+    // juice = ml šťávy z jednoho citrónu
+    ING('citrón', /citron/, { kind: 'ks', piece: 110, juice: 45 }),
 ];
 
-const strip = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const strip = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
 const UNIT_ALIASES = {
     g: 'g gr gram gramu gramy', dkg: 'dkg dag deka', kg: 'kg kilo kila',
@@ -49,7 +81,6 @@ const UNIT_ALIASES = {
     sacek: 'sacek sacky sacku bal bal. balicek balicky balicku',
     spetka: 'spetka spetky spetku',
 };
-
 const UNITS = new Map();
 for (const [unit, words] of Object.entries(UNIT_ALIASES)) words.split(' ').forEach(w => UNITS.set(w, unit));
 ['pl.', 'čl', 'čl.'].forEach((w, i) => UNITS.set(w, i === 0 ? 'lzice' : 'lzicka'));
@@ -60,15 +91,30 @@ const VOLUME = { ml: 1, cl: 10, dl: 100, l: 1000, floz: 29.57 };
 const SPOONS = { hrnek: 250, lzice: 15, lzicka: 5 };
 const FRACTIONS = { '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 0.125 };
 
-const findIngredient = name => INGREDIENTS.find(i => i[0] === name) || INGREDIENTS.find(i => i[1].test(strip(name)));
+const findIngredient = name => {
+    const s = strip(name);
+    return INGREDIENTS.find(i => i.name === name) || INGREDIENTS.find(i => i.re.test(s));
+};
 
 function cleanName(raw) {
-    const name = raw.replace(/\(.*?\)/g, '').replace(/[,;].*$/, '').replace(/(^|\s)(změkl|rozpuštěn|studen|nastrouhan|prosát)\S*/gi, ' ')
+    const name = raw.replace(/\(.*?\)/g, '').replace(/[,;].*$/, '')
+        .replace(/(^|\s)(změkl|rozpuštěn|studen|nastrouhan|prosát)\S*/gi, ' ')
         .replace(/\s+/g, ' ').replace(/[.\s]+$/, '').trim();
     const known = findIngredient(name);
-    return known ? known[0] : name.toLowerCase();
+    return known ? known.name : name.toLowerCase();
 }
 
+/* "šťáva z půlky citrónu", "kůra z 1 citronu", "citrónová kůra" -> počet citrónů */
+function lemonFromText(text) {
+    const s = strip(text);
+    if (!/citron/.test(s) || /cukr/.test(s)) return null;
+    const n = s.match(/(\d+(?:[.,]\d+)?)/);
+    const amount = /pulk|polovin|(^|\s)pul(\s|$)/.test(s) ? 0.5 : /ctvrt/.test(s) ? 0.25 :
+        n ? Number(n[1].replace(',', '.')) : 1;
+    return { amount, unit: 'ks', name: 'citrón' };
+}
+
+/* "1 1/2", "1,5", "½", "2-3" (bere se vyšší číslo) */
 function readAmount(text) {
     const num = '(?:\\d+\\s+\\d+/\\d+|\\d+/\\d+|\\d+(?:[.,]\\d+)?\\s*[½¼¾⅓⅔⅛]?|[½¼¾⅓⅔⅛])';
     const m = text.match(new RegExp(`^(${num})(?:\\s*[-–]\\s*(${num}))?\\s*`));
@@ -81,9 +127,14 @@ function readAmount(text) {
     return [value, text.slice(m[0].length)];
 }
 
+/* Řádek textu -> {amount, unit, name}; unit je g | hrnek | lzice | lzicka | ks | sacek */
 function parseLine(line) {
-    let text = line.trim().replace(/^[-•*▢]\s*/, '');
-    if (!text) return null;
+    const text = line.trim().replace(/^[-•*▢]\s*/, '');
+    if (!text || /:\s*$/.test(text)) return null; // prázdný řádek nebo nadpis skupiny ("Na posyp:")
+    if (!/^[\d½¼¾⅓⅔⅛]/.test(text)) {
+        const lemon = lemonFromText(text);
+        if (lemon) return lemon;
+    }
     let [amount, rest] = readAmount(text);
     let unit = '';
     const words = rest.split(/\s+/);
@@ -97,8 +148,10 @@ function parseLine(line) {
     // "kávová / čajová / polévková lžíce"
     else if (/^(kavov|cajov)/.test(strip(first)) && /^lzic/.test(strip(words[1] || ''))) { unit = 'lzicka'; used = 2; }
     else if (/^polevkov/.test(strip(first)) && /^lzic/.test(strip(words[1] || ''))) { unit = 'lzice'; used = 2; }
-    const name = cleanName(words.slice(used).join(' '));
+    let name = cleanName(words.slice(used).join(' '));
     if (!name) return null;
+    // "2 lžíce citronové šťávy" zůstane čitelné; počítá se z ní pořád citrón
+    if (name === 'citrón' && /stav/.test(strip(rest))) name = 'citronová šťáva';
     if (unit && amount === null) amount = 1; // "špetka soli", "lžíce rumu"
     if (amount === null) return { amount: null, unit: '', name };
 
@@ -106,16 +159,16 @@ function parseLine(line) {
     if (unit in MASS) return { amount: amount * MASS[unit], unit: 'g', name };
     if (unit in VOLUME) {
         const ml = amount * VOLUME[unit];
-        if (known && known[2]) return { amount: ml * known[2] / 250, unit: 'g', name };
+        if (known) return { amount: ml * known.cup / 250, unit: 'g', name };
         const target = ml >= 125 ? 'hrnek' : ml >= 15 ? 'lzice' : 'lzicka';
         return { amount: ml / SPOONS[target], unit: target, name };
     }
-    if (unit === 'sacek') {
-        return known && known[3] ? { amount: amount * known[3], unit: 'g', name } : { amount, unit: 'ks', name };
+    // "1 vanilkový cukr", "2 puding", "1 sáček vanilkového cukru" = sáčky
+    if (known && known.kind === 'sacek' && (!unit || unit === 'ks' || unit === 'sacek')) {
+        return { amount, unit: 'sacek', name };
     }
+    if (unit === 'sacek') return { amount, unit: 'sacek', name };
     if (unit === 'spetka') return { amount: amount / 8, unit: 'lzicka', name };
-    // "1 vanilkový cukr" = 1 sáček
-    if (!unit && known && known[3]) return { amount: amount * known[3], unit: 'g', name };
     return { amount, unit: unit || 'ks', name };
 }
 
@@ -123,13 +176,17 @@ const parseText = text => text.split('\n').map(parseLine).filter(Boolean);
 
 const formatNumber = n => String(Math.round(n * 100) / 100).replace('.', ',');
 
+const plural = (n, [one, few, many]) => n === 1 ? one : n >= 2 && n <= 4 ? few : many;
+
 function formatAmount(amount, unit) {
     if (amount === null) return '';
+    if (unit === 'g') return `${formatNumber(amount >= 10 ? Math.round(amount) : Math.round(amount * 10) / 10)} g`;
     const n = Math.round(amount * 100) / 100;
     const forms = {
         hrnek: ['hrnek', 'hrnky', 'hrnků', 'hrnku'],
         lzice: ['lžíce', 'lžíce', 'lžic', 'lžíce'],
         lzicka: ['lžička', 'lžičky', 'lžiček', 'lžičky'],
+        sacek: ['sáček', 'sáčky', 'sáčků', 'sáčku'],
     }[unit];
     if (!forms) return `${formatNumber(n)} ${unit}`;
     const i = !Number.isInteger(n) ? 3 : n === 1 ? 0 : n >= 2 && n <= 4 ? 1 : 2;
@@ -137,54 +194,94 @@ function formatAmount(amount, unit) {
 }
 
 const formatLine = i => i.amount === null ? i.name : `${formatAmount(i.amount, i.unit)} ${i.name}`;
+const scaleIng = (i, f) => i.amount === null ? i : { ...i, amount: i.amount * f };
 
-/* Převod na společný základ, aby šlo sčítat a odečítat */
-function toBase({ amount, unit, name }) {
-    if (unit in SPOONS) {
-        const ml = amount * SPOONS[unit];
-        const known = findIngredient(name);
-        return known && known[2] ? { name, kind: 'g', value: ml * known[2] / 250 } : { name, kind: 'ml', value: ml };
+/* Převod na společný základ, aby šlo sčítat a odečítat:
+   kind 'g' (gramy), 'sacek' (value jsou gramy, sachet = gramů v sáčku), 'ks' (kusy) */
+function toBase(ing, factor = 1) {
+    const known = findIngredient(ing.name);
+    const name = known ? known.name : ing.name;
+    if (known && known.skip) return { name, skip: true };
+    let { amount, unit } = ing;
+    if (amount === null && known && known.name === 'citrón') ({ amount, unit } = lemonFromText(ing.name));
+    if (amount === null) return { name, unspecified: true, skip: !!(known && known.skip) };
+    amount *= factor;
+
+    const liquid = unit in VOLUME || unit in SPOONS;
+    let g = null;
+    if (unit in MASS) g = amount * MASS[unit];
+    else if (liquid) g = amount * (unit in VOLUME ? VOLUME[unit] : SPOONS[unit]) * (known ? known.cup : 250) / 250;
+    const approx = liquid && !known;
+
+    if (!known) {
+        if (g !== null) return { name, kind: 'g', value: g, approx };
+        return { name, kind: unit === 'sacek' ? 'sacek' : 'ks', value: amount, sachet: 1 };
     }
-    return { name, kind: unit, value: amount };
-}
-
-function formatBase(kind, value) {
-    if (kind === 'g') return `${Math.ceil(value - 1e-6)} g`;
-    if (kind === 'ks') return `${Math.ceil(value - 1e-6)} ks`;
-    const unit = value >= 125 ? 'hrnek' : value >= 15 ? 'lzice' : 'lzicka';
-    return formatAmount(value / SPOONS[unit], unit);
+    if (known.kind === 'sacek') {
+        return { name, kind: 'sacek', sachet: known.sachet, value: g !== null ? g : amount * known.sachet };
+    }
+    if (known.kind === 'ks') {
+        if (g === null) return { name, kind: 'ks', value: amount };
+        return { name, kind: 'ks', value: g / (liquid && known.juice ? known.juice : known.piece) };
+    }
+    if (g !== null) return { name, kind: 'g', value: g, approx };
+    if (unit === 'ks' && known.piece) return { name, kind: 'g', value: amount * known.piece };
+    return { name, kind: unit === 'sacek' ? 'sacek' : 'ks', value: amount, sachet: 1 }; // nejde převést
 }
 
 function shoppingList(recipes, pantry) {
     const need = new Map();
     const unspecified = new Set();
-    for (const ing of recipes.flatMap(r => r.ingredients)) {
-        if (ing.amount === null) { unspecified.add(ing.name); continue; }
-        const b = toBase(ing);
-        const key = `${b.name}|${b.kind}`;
-        if (!need.has(key)) need.set(key, { ...b, value: 0 });
-        need.get(key).value += b.value;
+    for (const r of recipes) {
+        const factor = r.factor > 0 ? r.factor : 1;
+        for (const ing of r.ingredients) {
+            if (/:\s*$/.test(ing.name)) continue; // nadpis skupiny, ne surovina
+            const b = toBase(ing, factor);
+            if (b.skip) continue;
+            if (b.unspecified) { unspecified.add(b.name); continue; }
+            const key = `${b.name}|${b.kind}`;
+            const cur = need.get(key) || { ...b, value: 0, approx: false };
+            cur.value += b.value;
+            cur.approx = cur.approx || !!b.approx;
+            need.set(key, cur);
+        }
     }
-    const home = pantry.map(p => p.amount === null ? { name: p.name, kind: '', value: 0 } : toBase(p));
+    const home = pantry.map(p => toBase(p));
     const items = [];
+    const eggs = {};
     for (const item of need.values()) {
-        const same = home.filter(h => h.name === item.name);
+        const same = home.filter(h => h.name === item.name && !h.unspecified);
         const have = same.filter(h => h.kind === item.kind).reduce((s, h) => s + h.value, 0);
-        const missing = item.value - have;
-        if (missing <= 1e-6) continue;
-        const other = same.some(h => h.kind !== item.kind);
+        const miss = item.value - have;
+        if (miss <= 1e-6) continue;
+        const count = Math.ceil(miss / (item.kind === 'sacek' ? item.sachet : 1) - 1e-6);
+        if (item.kind === 'ks') eggs[item.name] = count;
+        const amount = item.kind === 'g' ? `${item.approx ? 'asi ' : ''}${count} g`
+            : item.kind === 'ks' ? `${count} ks`
+                : `${count} ${plural(count, ['sáček', 'sáčky', 'sáčků'])}`;
         items.push({
             name: item.name,
-            text: `${item.name} – ${formatBase(item.kind, missing)}` +
-                (other ? ' (doma něco máš v jiné jednotce, zkontroluj)' : ''),
+            text: `${item.name} – ${amount}` +
+                (same.some(h => h.kind !== item.kind) ? ' (doma něco máš v jiné jednotce, zkontroluj)' : ''),
         });
     }
     for (const name of unspecified) {
-        if (!home.some(h => h.name === name) && !items.some(i => i.name === name)) {
+        if (!home.some(h => h.name === name) && !items.some(i => i.name === name) &&
+            ![...need.values()].some(n => n.name === name)) {
             items.push({ name, text: `${name} – podle potřeby` });
         }
     }
-    return items.sort((a, b) => a.name.localeCompare(b.name, 'cs'));
+    items.sort((a, b) => a.name.localeCompare(b.name, 'cs'));
+
+    const notes = [];
+    const w = eggs['vejce'] || 0, y = eggs['žloutek'] || 0, b = eggs['bílek'] || 0;
+    if (y || b) {
+        const spare = y > b ? `zbyde ${y - b} ${plural(y - b, ['bílek', 'bílky', 'bílků'])}`
+            : b > y ? `zbyde ${b - y} ${plural(b - y, ['žloutek', 'žloutky', 'žloutků'])}` : '';
+        notes.push(`🥚 Vajec celkem: ${w + Math.max(y, b)} ks. Žloutky a bílky z jednoho vejce jsou započítané společně` +
+            `${spare ? ` (${spare})` : ''}.`);
+    }
+    return { items, notes };
 }
 
 /* ---------- Import receptu z JSON-LD (schema.org/Recipe) ---------- */
@@ -240,6 +337,8 @@ if (typeof document !== 'undefined') {
             .map(i => el('li', { textContent: formatLine(i) })));
     }
 
+    const SCALES = [[0.5, '½×'], [1, '1×'], [1.5, '1,5×'], [2, '2×'], [3, '3×'], [4, '4×']];
+
     function renderRecipes() {
         const dates = [...new Set(data.recipes.map(r => r.date).filter(Boolean))].sort();
         $('dates').replaceChildren(...dates.map(date => {
@@ -269,6 +368,7 @@ if (typeof document !== 'undefined') {
                     $('formTitle').textContent = `Úprava: ${r.name}`;
                     $('rName').value = r.name;
                     $('rDate').value = r.date || '';
+                    $('rYield').value = r.yield || '';
                     $('rIngredients').value = r.ingredients.map(formatLine).join('\n');
                     $('rSteps').value = r.steps;
                     renderPreview();
@@ -284,11 +384,36 @@ if (typeof document !== 'undefined') {
                     drop('recipes', r.id);
                 },
             });
+            const factor = r.factor > 0 ? r.factor : 1;
+            const setFactor = f => put('recipes', { ...r, factor: f });
+            let scale;
+            if (r.yield > 0) {
+                // počet kusů je zadaný: stačí napsat, kolik jich chceme
+                const input = el('input', {
+                    type: 'number', min: 1, step: 1, inputMode: 'numeric', value: Math.round(r.yield * factor),
+                    ariaLabel: `Kolik kusů chci upéct: ${r.name}`,
+                    onchange: () => {
+                        const v = Number(input.value);
+                        if (v > 0) setFactor(v / r.yield); else input.value = Math.round(r.yield * factor);
+                    },
+                });
+                scale = el('label', { className: 'scale' }, 'Chci upéct ', input, ` ks (recept dává ${r.yield} ks)`);
+            } else {
+                scale = el('div', { className: 'scale' }, 'Množství: ', ...SCALES.map(([f, label]) =>
+                    el('button', {
+                        type: 'button', className: 'chip' + (f === factor ? ' on' : ''), textContent: label,
+                        onclick: () => setFactor(f),
+                    })));
+            }
+            const info = [r.date ? czDate(r.date) : 'bez data'];
+            if (r.yield > 0) info.push(`${Math.round(r.yield * factor)} ks`);
+            else if (factor !== 1) info.push(`×${formatNumber(factor)}`);
             return el('div', { className: 'recipe' },
-                el('label', {}, box, el('strong', { textContent: r.name }),
-                    r.date ? ` · ${czDate(r.date)}` : ' · bez data'),
-                el('details', {}, el('summary', { textContent: 'Suroviny a postup' }),
-                    el('ul', {}, ...r.ingredients.map(i => el('li', { textContent: formatLine(i) }))),
+                el('label', {}, box, el('strong', { textContent: r.name }), ` · ${info.join(' · ')}`),
+                scale,
+                el('details', {},
+                    el('summary', { textContent: `Suroviny${factor !== 1 ? ` (×${formatNumber(factor)})` : ''} a postup` }),
+                    el('ul', {}, ...r.ingredients.map(i => el('li', { textContent: formatLine(scaleIng(i, factor)) }))),
                     el('pre', { textContent: r.steps })),
                 el('div', { className: 'row' }, edit, remove));
         }));
@@ -316,13 +441,27 @@ if (typeof document !== 'undefined') {
     function renderShopping() {
         const chosen = data.recipes.filter(r => selected.has(r.id));
         if (!chosen.length) { $('shopping').textContent = 'Nejdřív zaškrtni recept nebo datum.'; return; }
-        const items = shoppingList(chosen, data.pantry);
-        if (!items.length) { $('shopping').textContent = 'Všechno máš doma 🎉'; return; }
-        $('shopping').replaceChildren(el('ul', { className: 'list' }, ...items.map(item => {
-            const text = el('span', { textContent: item.text });
-            const box = el('input', { type: 'checkbox', onchange: () => text.classList.toggle('bought', box.checked) });
-            return el('li', {}, el('label', {}, box, text));
-        })));
+        const { items, notes } = shoppingList(chosen, data.pantry);
+        const parts = [];
+        const pieces = chosen.reduce((sum, r) => sum + (r.yield > 0 ? r.yield * (r.factor > 0 ? r.factor : 1) : 0), 0);
+        if (pieces) {
+            const missing = chosen.some(r => !(r.yield > 0));
+            parts.push(el('p', {
+                className: 'hint', textContent:
+                    `Vybrané recepty dají zhruba ${Math.round(pieces)} ks cukroví${missing ? ' (bez receptů, kde není zadaný počet kusů)' : ''}.`
+            }));
+        }
+        if (items.length) {
+            parts.push(el('ul', { className: 'list' }, ...items.map(item => {
+                const text = el('span', { textContent: item.text });
+                const box = el('input', { type: 'checkbox', onchange: () => text.classList.toggle('bought', box.checked) });
+                return el('li', {}, el('label', {}, box, text));
+            })));
+        } else {
+            parts.push(el('p', { textContent: 'Všechno máš doma 🎉' }));
+        }
+        notes.forEach(n => parts.push(el('p', { className: 'hint', textContent: n })));
+        $('shopping').replaceChildren(...parts);
     }
 
     function render() { renderRecipes(); renderPantry(); renderShopping(); }
@@ -334,10 +473,15 @@ if (typeof document !== 'undefined') {
         e.preventDefault();
         const ingredients = parseText($('rIngredients').value);
         if (!ingredients.length) { alert('Přidej aspoň jednu surovinu.'); return; }
+        const old = data.recipes.find(r => r.id === editing);
+        const yieldN = Math.round(Number($('rYield').value)) || null;
         const recipe = {
             id: editing || newId(),
             name: $('rName').value.trim(),
             date: $('rDate').value || null,
+            yield: yieldN,
+            // násobek zůstane, jen když se nezměnil počet kusů, který recept dává
+            factor: old && old.yield === yieldN && old.factor > 0 ? old.factor : 1,
             ingredients,
             steps: $('rSteps').value.trim(),
         };
@@ -448,5 +592,5 @@ if (typeof document !== 'undefined') {
 }
 
 if (typeof module !== 'undefined') {
-    module.exports = { parseLine, parseText, formatLine, shoppingList, findRecipeNode, stepsToText };
+    module.exports = { parseLine, parseText, formatLine, shoppingList, toBase, findIngredient, findRecipeNode, stepsToText };
 }

@@ -214,6 +214,32 @@ button.secondary {
     opacity: .5;
 }
 
+.scale {
+    margin: 6px 0 10px;
+    font-size: .95rem;
+}
+
+.scale input {
+    display: inline-block;
+    width: 5.5rem;
+    padding: 4px 8px;
+    margin-right: 4px;
+}
+
+.chip {
+    padding: 3px 12px;
+    margin: 0 4px 4px 0;
+    font-size: .85rem;
+    background: var(--smrk-svetly);
+    color: var(--smrk);
+    border-color: #2f5d4a33;
+}
+
+.chip.on {
+    background: var(--smrk);
+    color: #fff;
+}
+
 #login {
     text-align: center;
     padding-top: 32px;
