@@ -172,7 +172,14 @@ function parseLine(line) {
     return { amount, unit: unit || 'ks', name };
 }
 
-const parseText = text => text.split('\n').map(parseLine).filter(Boolean);
+// u každé suroviny zůstává i původní text řádku (raw), aby ho úprava receptu vrátila beze změny
+const parseText = text => text.split('\n').map(line => {
+    const raw = line.trim();
+    if (!raw) return null;
+    const parsed = parseLine(raw);
+    if (parsed) return { ...parsed, raw };
+    return /:\s*$/.test(raw) ? { amount: null, unit: '', name: raw, raw, heading: true } : null;
+}).filter(Boolean);
 
 const formatNumber = n => String(Math.round(n * 100) / 100).replace('.', ',');
 
@@ -368,8 +375,8 @@ if (typeof document !== 'undefined') {
                     $('formTitle').textContent = `Úprava: ${r.name}`;
                     $('rName').value = r.name;
                     $('rDate').value = r.date || '';
-                    $('rYield').value = r.yield || '';
-                    $('rIngredients').value = r.ingredients.map(formatLine).join('\n');
+                    if ($('rYield')) $('rYield').value = r.yield || '';
+                    $('rIngredients').value = r.ingredients.map(i => i.raw || formatLine(i)).join('\n');
                     $('rSteps').value = r.steps;
                     renderPreview();
                     $('formTitle').scrollIntoView({ behavior: 'smooth' });
@@ -386,6 +393,12 @@ if (typeof document !== 'undefined') {
             });
             const factor = r.factor > 0 ? r.factor : 1;
             const setFactor = f => put('recipes', { ...r, factor: f });
+            const yieldInput = el('input', {
+                type: 'number', min: 1, step: 1, inputMode: 'numeric', value: r.yield || '', placeholder: '–',
+                ariaLabel: `Kusů z receptu: ${r.name}`,
+                onchange: () => put('recipes', { ...r, yield: Math.round(Number(yieldInput.value)) || null, factor: 1 }),
+            });
+            const yieldRow = el('label', { className: 'scale' }, 'Kusů z receptu ', yieldInput, ' ks');
             let scale;
             if (r.yield > 0) {
                 // počet kusů je zadaný: stačí napsat, kolik jich chceme
@@ -410,6 +423,7 @@ if (typeof document !== 'undefined') {
             else if (factor !== 1) info.push(`×${formatNumber(factor)}`);
             return el('div', { className: 'recipe' },
                 el('label', {}, box, el('strong', { textContent: r.name }), ` · ${info.join(' · ')}`),
+                yieldRow,
                 scale,
                 el('details', {},
                     el('summary', { textContent: `Suroviny${factor !== 1 ? ` (×${formatNumber(factor)})` : ''} a postup` }),
@@ -474,7 +488,8 @@ if (typeof document !== 'undefined') {
         const ingredients = parseText($('rIngredients').value);
         if (!ingredients.length) { alert('Přidej aspoň jednu surovinu.'); return; }
         const old = data.recipes.find(r => r.id === editing);
-        const yieldN = Math.round(Number($('rYield').value)) || null;
+        // starší cukrovi.html políčko nemá, pak se počet kusů nemění
+        const yieldN = $('rYield') ? Math.round(Number($('rYield').value)) || null : old ? old.yield || null : null;
         const recipe = {
             id: editing || newId(),
             name: $('rName').value.trim(),
