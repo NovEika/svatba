@@ -393,12 +393,6 @@ if (typeof document !== 'undefined') {
             });
             const factor = r.factor > 0 ? r.factor : 1;
             const setFactor = f => put('recipes', { ...r, factor: f });
-            const yieldInput = el('input', {
-                type: 'number', min: 1, step: 1, inputMode: 'numeric', value: r.yield || '', placeholder: '–',
-                ariaLabel: `Kusů z receptu: ${r.name}`,
-                onchange: () => put('recipes', { ...r, yield: Math.round(Number(yieldInput.value)) || null, factor: 1 }),
-            });
-            const yieldRow = el('label', { className: 'scale' }, 'Kusů z receptu ', yieldInput, ' ks');
             let scale;
             if (r.yield > 0) {
                 // počet kusů je zadaný: stačí napsat, kolik jich chceme
@@ -410,7 +404,7 @@ if (typeof document !== 'undefined') {
                         if (v > 0) setFactor(v / r.yield); else input.value = Math.round(r.yield * factor);
                     },
                 });
-                scale = el('label', { className: 'scale' }, 'Chci upéct ', input, ` ks (recept dává ${r.yield} ks)`);
+                scale = el('label', { className: 'scale' }, 'Chci upéct ', input, ' ks');
             } else {
                 scale = el('div', { className: 'scale' }, 'Množství: ', ...SCALES.map(([f, label]) =>
                     el('button', {
@@ -423,7 +417,7 @@ if (typeof document !== 'undefined') {
             else if (factor !== 1) info.push(`×${formatNumber(factor)}`);
             return el('div', { className: 'recipe' },
                 el('label', {}, box, el('strong', { textContent: r.name }), ` · ${info.join(' · ')}`),
-                yieldRow,
+                r.yield > 0 ? el('div', { className: 'scale', textContent: `🍪 Recept dává ${r.yield} ks` }) : '',
                 scale,
                 el('details', {},
                     el('summary', { textContent: `Suroviny${factor !== 1 ? ` (×${formatNumber(factor)})` : ''} a postup` }),
